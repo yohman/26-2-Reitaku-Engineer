@@ -11,7 +11,7 @@ Static course site for Thursdays, 4th period (15:00–16:40), beginning October 
 - Add a verified resource in a week's `## Resources` section as `- [Title](https://example.org)`. It appears in that week. Add general resources to `resources.html`.
 - Submission method, deadlines, assessment, and final project requirements are still pending. Add valid links only when these are confirmed.
 
-All supplied Markdown is publicly readable on GitHub Pages. The `?planning=1` parameter on `agenda.html` opens every week for instructor review; it is not access control. Visitors can also open weeks themselves.
+All supplied Markdown and published assets are publicly readable on GitHub Pages. An optional `release_at` field keeps a week closed in the agenda until its release time. Use `agenda.html?p` or `agenda.html?planning=1` to preview it early. These controls affect the site interface only. Keep student IDs and other private material in the ignored `admin/` folder. Week 11's standalone pages use the same release time in `assets/week11/release.js`.
 
 ## Preview and publish
 
