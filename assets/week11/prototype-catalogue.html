@@ -31,7 +31,6 @@
   --shadow:0 6px 22px rgba(0,0,0,.35); --hot-ink:#0b1616;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 section{padding:68px 0}
@@ -445,7 +444,7 @@ chips("f-island", Object.keys(ISL).map(k => [k, `${k} ${ISL[k].n}`]), "island");
 chips("f-type", Object.keys(D.types).map(k => [k, D.types[k][0]]), "type");
 chips("f-cluster", Object.keys(D.clusters).map(k => [k, D.clusters[k]]), "cluster");
 document.getElementById("q").oninput = e => { F.q = e.target.value.trim(); render(); };
-function setFilter(o) { Object.assign(F, { island: null, type: null, cluster: null, goal: null }, o); render(); document.getElementById("gallery").scrollIntoView({ behavior: "smooth" }); }
+function setFilter(o) { Object.assign(F, { island: null, type: null, cluster: null, goal: null }, o); render(); document.getElementById("gallery").scrollIntoView(); }
 let shown = [];
 function render() {
   for (const [id, key] of [["f-island", "island"], ["f-type", "type"], ["f-cluster", "cluster"]])
