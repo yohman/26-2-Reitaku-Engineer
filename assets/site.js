@@ -452,9 +452,8 @@ function weekElevenMaterialsHtml(planning) {
           <span class="week-four-report-description">${resource.description}</span>
           <span class="week-four-report-action">${ja ? '開く' : 'Open'} ↗</span>
         </a>`).join('')}</div>
-      ${localPreview ? `<div class="detail-block"><h3>${ja ? '教員用の原本' : 'Instructor originals'}</h3>
-        <p><a href="admin/week11/group-work-original.pptx">${ja ? '講義スライド' : 'Lecture slides'} (.pptx)</a></p>
-        <p><a href="admin/week11/group-assignments.xlsx">${ja ? 'グループ分け案' : 'Group assignments'} (.xlsx)</a></p></div>` : ''}
+      ${localPreview ? `<div class="detail-block"><h3>${ja ? '教員用の原本' : 'Instructor original'}</h3>
+        <p><a href="admin/week11/group-work-original.pptx">${ja ? '講義スライド' : 'Lecture slides'} (.pptx)</a></p></div>` : ''}
     </section>`;
 }
 function renderHome() {
@@ -468,6 +467,8 @@ function renderHome() {
 let agendaReleaseTimer;
 const agendaSectionTitles = {
   Plan: {en: 'Class agenda', ja: '授業の流れ'},
+  Opening: {en: 'Part 1 · Prototype review and team setup', ja: '第1部｜作品の振り返りと顔合わせ'},
+  Workshop: {en: 'Part 2 · Prototype workshop', ja: '第2部｜プロトタイプを試して比べる'},
   Activity: {en: 'Activity: choose → discuss → build → try', ja: '実習：選ぶ → 話す → 作る → 見せる'},
   Submission: {en: 'Submit your prototype card', ja: '提出：プロトタイプ・カード'},
   Discussion: {en: 'Group discussion', ja: 'グループ討論'},
@@ -485,7 +486,7 @@ function agendaDetailsHtml(week) {
     if (Number(week.week) === 2 && key === 'Discussion') return '';
     const section = week.sections[language === 'ja' && key !== 'Resources' ? `${key} JP` : key];
     if (!section) return '';
-    const content = ['Plan', 'Presentation'].includes(key)
+    const content = ['Plan', 'Opening', 'Workshop', 'Presentation'].includes(key)
       ? `<ol class="agenda-steps">${section.split('\n').filter(Boolean).map(step => `<li>${inlineMarkdown(step.replace(/^- /, ''))}</li>`).join('')}</ol>`
       : sectionHtml(section);
     return `<div class="detail-block"><h3>${title[language]}</h3>${content}</div>`;
