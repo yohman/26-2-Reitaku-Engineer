@@ -467,8 +467,6 @@ function renderHome() {
 let agendaReleaseTimer;
 const agendaSectionTitles = {
   Plan: {en: 'Class agenda', ja: '授業の流れ'},
-  Opening: {en: 'Part 1 · Prototype review and team setup', ja: '第1部｜作品の振り返りと顔合わせ'},
-  Workshop: {en: 'Part 2 · Prototype workshop', ja: '第2部｜プロトタイプを試して比べる'},
   Activity: {en: 'Activity: choose → discuss → build → try', ja: '実習：選ぶ → 話す → 作る → 見せる'},
   Submission: {en: 'Submit your prototype card', ja: '提出：プロトタイプ・カード'},
   Discussion: {en: 'Group discussion', ja: 'グループ討論'},
@@ -486,8 +484,9 @@ function agendaDetailsHtml(week) {
     if (Number(week.week) === 2 && key === 'Discussion') return '';
     const section = week.sections[language === 'ja' && key !== 'Resources' ? `${key} JP` : key];
     if (!section) return '';
-    const content = ['Plan', 'Opening', 'Workshop', 'Presentation'].includes(key)
-      ? `<ol class="agenda-steps">${section.split('\n').filter(Boolean).map(step => `<li>${inlineMarkdown(step.replace(/^- /, ''))}</li>`).join('')}</ol>`
+    const timeline = key === 'Plan' && Number(week.week) === 11;
+    const content = ['Plan', 'Presentation'].includes(key)
+      ? `<ol class="agenda-steps${timeline ? ' agenda-steps--timeline' : ''}"${timeline ? ' role="list"' : ''}>${section.split('\n').filter(Boolean).map(step => `<li>${inlineMarkdown(step.replace(/^- /, ''))}</li>`).join('')}</ol>`
       : sectionHtml(section);
     return `<div class="detail-block"><h3>${title[language]}</h3>${content}</div>`;
   }).join('');
@@ -526,7 +525,9 @@ function renderAgenda() {
     if (locked) return `${heading}</article>`;
     const week = Number(w.week);
     const details = agendaDetailsHtml(w);
-    const lecture = `<div class="agenda-content"><p class="agenda-overview">${escapeHtml(summary)}</p>${week === 11 ? `<p>${ja ? '担当：Yoh　資料制作：Koshee' : 'Led by Yoh · Materials by Koshee'}</p>` : ''}${details}</div>`;
+    const lecture = week === 11
+      ? `<div class="agenda-content agenda-content--timeline">${details}<p class="agenda-instructor">${ja ? '担当：Yoh　資料制作：Koshee' : 'Led by Yoh · Materials by Koshee'}</p></div>`
+      : `<div class="agenda-content"><p class="agenda-overview">${escapeHtml(summary)}</p>${details}</div>`;
     const coffeeSignup = coffeeSignupHtml(w);
     const lectureContent = coffeeSignup
       ? `<div class="agenda-lecture-layout">${coffeeSignup}${lecture}</div>`
@@ -538,7 +539,8 @@ function renderAgenda() {
       : week === 7 ? guestReportsHtml() + weekDocumentHtml(w.week)
       : week === 11 ? weekElevenMaterialsHtml(planning)
       : weekDocumentHtml(w.week);
-    return `${heading}<div class="agenda-week-body" id="${bodyId}" ${isOpen ? '' : 'hidden'}>${speaker ? `<div class="agenda-speaker">${guestPhoto}<p class="speaker-line">${speaker}</p></div>` : ''}${materials}${week === 2 ? '' : lectureContent}${week === 1 ? weekOneMaterialsHtml() : ''}${week === 2 && details ? `<div class="agenda-content">${details}</div>` : ''}</div></article>`;
+    const bodyContent = week === 11 ? lectureContent + materials : materials + (week === 2 ? '' : lectureContent);
+    return `${heading}<div class="agenda-week-body" id="${bodyId}" ${isOpen ? '' : 'hidden'}>${speaker ? `<div class="agenda-speaker">${guestPhoto}<p class="speaker-line">${speaker}</p></div>` : ''}${bodyContent}${week === 1 ? weekOneMaterialsHtml() : ''}${week === 2 && details ? `<div class="agenda-content">${details}</div>` : ''}</div></article>`;
   }).join('');
   function setWeekOpen(week, open) {
     const button = target.querySelector(`.agenda-toggle[data-week="${week}"]`);

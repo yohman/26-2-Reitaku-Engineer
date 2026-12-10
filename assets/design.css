@@ -215,6 +215,32 @@ html[lang="ja"] .agenda-week-title h2 { letter-spacing: .01em; }
 .detail-block h3 { color: var(--blue); }
 .agenda-steps { margin: 0; padding-inline-start: 1.4em; }
 .agenda-steps li + li { margin-block-start: .55rem; }
+.agenda-content--timeline { padding: 0; background: none; }
+.agenda-steps--timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: .6rem;
+  padding: 0;
+  list-style: none;
+}
+.agenda-steps--timeline li {
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  background: #1e303d;
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.6;
+}
+.agenda-steps--timeline li + li { margin: 0; background: #332b24; }
+.agenda-steps--timeline strong { display: block; }
+.agenda-steps--timeline strong:first-child {
+  color: var(--blue);
+  font: 600 clamp(1.2rem, 3vw, 1.55rem)/1.25 var(--mono);
+  letter-spacing: -.035em;
+}
+.agenda-steps--timeline li + li strong:first-child { color: var(--yellow); }
+.agenda-steps--timeline strong + strong { margin-block: .55rem .3rem; font-size: 1.1rem; }
+.agenda-content--timeline .detail-block + .detail-block { margin-top: 1rem; }
+.agenda-content--timeline .agenda-instructor { margin: .65rem 0 0; color: var(--muted); font-size: .75rem; }
 .schedule-note { margin-top: 1.5rem; background: var(--layer-1); border-left-color: var(--blue); }
 
 /* Week 1 materials sit inside the open week, with distinct layers instead of boxes. */
