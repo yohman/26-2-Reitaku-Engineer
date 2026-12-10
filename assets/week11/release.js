@@ -13,7 +13,7 @@
     });
     return;
   }
-  if (Date.now() >= Date.parse('2026-12-10T14:55:00+09:00')) return;
+  if (Date.now() >= Date.parse('2026-12-10T14:46:00+09:00')) return;
   document.documentElement.hidden = true;
   location.replace(new URL('../../agenda.html#week-11', script.src));
 })();
