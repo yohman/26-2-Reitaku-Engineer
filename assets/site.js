@@ -526,7 +526,7 @@ function renderAgenda() {
     const week = Number(w.week);
     const details = agendaDetailsHtml(w);
     const lecture = week === 11
-      ? `<div class="agenda-content agenda-content--timeline">${details}<p class="agenda-instructor">${ja ? '担当：Yoh　資料制作：Koshee' : 'Led by Yoh · Materials by Koshee'}</p></div>`
+      ? `<div class="agenda-content agenda-content--timeline">${details}<a class="agenda-submission-link" href="week11-submission.html">${ja ? 'UNIPA個人提出の案内' : 'Individual UNIPA submission'} <span aria-hidden="true">→</span></a><p class="agenda-instructor">${ja ? '担当：Yoh　資料制作：Koshee' : 'Led by Yoh · Materials by Koshee'}</p></div>`
       : `<div class="agenda-content"><p class="agenda-overview">${escapeHtml(summary)}</p>${details}</div>`;
     const coffeeSignup = coffeeSignupHtml(w);
     const lectureContent = coffeeSignup

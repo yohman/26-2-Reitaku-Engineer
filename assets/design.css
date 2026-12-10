@@ -241,6 +241,21 @@ html[lang="ja"] .agenda-week-title h2 { letter-spacing: .01em; }
 .agenda-steps--timeline strong + strong { margin-block: .55rem .3rem; font-size: 1.1rem; }
 .agenda-content--timeline .detail-block + .detail-block { margin-top: 1rem; }
 .agenda-content--timeline .agenda-instructor { margin: .65rem 0 0; color: var(--muted); font-size: .75rem; }
+.agenda-submission-link { display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; margin-top: .75rem; padding: .55rem .8rem; background: var(--blue); color: var(--paper); font-size: .9rem; font-weight: 700; text-decoration: none; }
+.agenda-submission-link:hover { background: #c7dbe5; color: var(--paper); }
+.week-submission { max-width: 48rem; padding-block: clamp(2rem, 6vw, 4.25rem); }
+.week-submission > a { color: var(--blue); font-size: .85rem; }
+.week-submission .eyebrow { margin: 1.65rem 0 .4rem; }
+.week-submission h1 { margin: 0; font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.2; }
+.week-submission-lead { margin: .9rem 0 1.6rem; }
+.submission-fields { padding: clamp(1rem, 3.1vw, 1.65rem); background: var(--layer-1); }
+.week-submission h2 { margin: 0 0 .65rem; font-size: 1.1rem; }
+.submission-fields ol { margin: 0; padding-inline-start: 1.5em; }
+.submission-fields li + li { margin-top: .8rem; }
+.submission-fields li::marker { font-weight: 700; color: var(--blue); }
+.submission-fields p { margin: .1rem 0 0; color: var(--muted); }
+.submission-preparation { margin-top: 1.5rem; }
+.submission-preparation p { margin: 0; }
 .schedule-note { margin-top: 1.5rem; background: var(--layer-1); border-left-color: var(--blue); }
 
 /* Week 1 materials sit inside the open week, with distinct layers instead of boxes. */
