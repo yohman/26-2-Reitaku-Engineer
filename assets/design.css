@@ -213,6 +213,8 @@ html[lang="ja"] .agenda-week-title h2 { letter-spacing: .01em; }
 }
 .agenda-overview { margin-bottom: 1.1rem; font-size: 1.03rem; line-height: 1.65; }
 .detail-block h3 { color: var(--blue); }
+.agenda-steps { margin: 0; padding-inline-start: 1.4em; }
+.agenda-steps li + li { margin-block-start: .55rem; }
 .schedule-note { margin-top: 1.5rem; background: var(--layer-1); border-left-color: var(--blue); }
 
 /* Week 1 materials sit inside the open week, with distinct layers instead of boxes. */

@@ -1,4 +1,4 @@
-const WEEK_FILES = Array.from({length:13}, (_,i) => `content/weeks/${String(i+1).padStart(2,'0')}.md`);
+const WEEK_FILES = Array.from({length:14}, (_,i) => `content/weeks/${String(i+1).padStart(2,'0')}.md`);
 const GUEST_FILES = ['ohishi','alesha','seetha','albert','ishizaki','usuba'].map(id => `content/guests/${id}.md`);
 const storeKey = 'reitaku-engineering-language';
 let language = (() => { try { return localStorage.getItem(storeKey) || 'en'; } catch { return 'en'; } })();
@@ -466,6 +466,31 @@ function renderHome() {
   target.innerHTML = `<div><p class="kicker">${language === 'ja' ? '第' + next.week + '回 · ' : 'Week ' + next.week + ' · '}${escapeHtml(dateLabel(next.date))}</p><h2>${escapeHtml(title)}</h2><p>${escapeHtml(localized(next,'overview') || (language === 'ja' ? '詳細は後日案内します。' : 'Details forthcoming.'))}</p></div><a class="button button-light" href="agenda.html#week-${escapeHtml(next.week)}">${language === 'ja' ? '授業予定を開く' : 'Open this week'}</a>`;
 }
 let agendaReleaseTimer;
+const agendaSectionTitles = {
+  Plan: {en: 'Class agenda', ja: '授業の流れ'},
+  Activity: {en: 'Activity: choose → discuss → build → try', ja: '実習：選ぶ → 話す → 作る → 見せる'},
+  Submission: {en: 'Submit your prototype card', ja: '提出：プロトタイプ・カード'},
+  Discussion: {en: 'Group discussion', ja: 'グループ討論'},
+  Outcome: {en: 'What to finish in class', ja: '授業内の成果物'},
+  Format: {en: 'Presentation formats', ja: '発表形式'},
+  Presentation: {en: 'Five slides in three minutes', ja: '発表の構成（5枚・3分）'},
+  Preparation: {en: 'Before next class', ja: '次回までに'},
+  'After class': {en: 'After class', ja: '授業後'},
+  Reaction: {en: 'Reflection', ja: '振り返り'},
+  Materials: {en: 'Materials', ja: '資料'},
+  Resources: {en: 'Background resource', ja: '参考資料'}
+};
+function agendaDetailsHtml(week) {
+  return Object.entries(agendaSectionTitles).map(([key, title]) => {
+    if (Number(week.week) === 2 && key === 'Discussion') return '';
+    const section = week.sections[language === 'ja' && key !== 'Resources' ? `${key} JP` : key];
+    if (!section) return '';
+    const content = ['Plan', 'Presentation'].includes(key)
+      ? `<ol class="agenda-steps">${section.split('\n').filter(Boolean).map(step => `<li>${inlineMarkdown(step.replace(/^- /, ''))}</li>`).join('')}</ol>`
+      : sectionHtml(section);
+    return `<div class="detail-block"><h3>${title[language]}</h3>${content}</div>`;
+  }).join('');
+}
 function renderAgenda() {
   clearTimeout(agendaReleaseTimer);
   const target = document.querySelector('#agenda-list'); if (!target) return;
@@ -486,17 +511,10 @@ function renderAgenda() {
     const speaker = guest ? `<a href="guests.html#${escapeHtml(guest.id)}">${language === 'ja' ? 'ゲスト：' : 'Guest: '}${escapeHtml(localized(guest,'name'))} ↗</a>` : '';
     const guestPhoto = guest?.image ? `<a class="agenda-guest-photo" href="guests.html#${escapeHtml(guest.id)}" aria-label="${escapeHtml(localized(guest,'name'))}"><img src="content/guests/${encodeURIComponent(guest.image)}" alt="" loading="lazy"></a>` : '';
     const summary = localized(w,'overview') || (language === 'ja' ? '詳細は後日案内します。' : 'Details forthcoming.');
-    const sections = [language === 'ja' ? 'Activity JP' : 'Activity',language === 'ja' ? 'Submission JP' : 'Submission',language === 'ja' ? 'Discussion JP' : 'Discussion',language === 'ja' ? 'Reaction JP' : 'Reaction',language === 'ja' ? 'Materials JP' : 'Materials','Resources'].filter(key => w.sections[key] && (Number(w.week) !== 2 || !key.includes('Discussion')));
-    const details = sections.map(key => `<div class="detail-block"><h3>${key.includes('Activity') ? (ja ? '実習：選ぶ → 話す → 作る → 見せる' : 'Activity: choose → discuss → build → try') : key.includes('Submission') ? (ja ? '提出：プロトタイプ・カード' : 'Submit your prototype card') : key === 'Resources' ? (language === 'ja' ? '参考資料' : 'Background resource') : key.includes('Discussion') ? (language === 'ja' ? 'グループ討論' : 'Group discussion') : key.includes('Reaction') ? (language === 'ja' ? '振り返り' : 'Reflection') : (language === 'ja' ? '資料' : 'Materials')}</h3>${sectionHtml(w.sections[key])}</div>`).join('');
     const isOpen = !locked && (agendaOpenState.get(w.week) ?? (Number(w.week) === 1 || planning || w.date <= today || String(w.week) === linkedWeek));
     const weekLabel = `${ja ? '第' : 'Week '}${String(w.week).padStart(2,'0')}${ja ? '回' : ''}`;
     const toggleLabel = isOpen ? (ja ? '閉じる' : 'Collapse') : (ja ? '開く' : 'Expand');
     const bodyId = `week-${escapeHtml(w.week)}-body`;
-    const lecture = `<div class="agenda-content"><p class="agenda-overview">${escapeHtml(summary)}</p>${Number(w.week) === 11 ? `<p>${ja ? '担当：Yoh　資料制作：Koshee' : 'Led by Yoh · Materials by Koshee'}</p>` : ''}${details}</div>`;
-    const coffeeSignup = coffeeSignupHtml(w);
-    const lectureContent = coffeeSignup
-      ? `<div class="agenda-lecture-layout">${coffeeSignup}${lecture}</div>`
-      : lecture;
     const releaseTime = locked ? new Intl.DateTimeFormat(ja ? 'ja-JP' : 'en-GB', {
       timeZone: 'Asia/Tokyo', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
     }).format(new Date(w.release_at)) : '';
@@ -506,6 +524,12 @@ function renderAgenda() {
     const heading = `<article class="agenda-week" id="week-${escapeHtml(w.week)}"><div class="agenda-week-heading"><div class="agenda-week-number"><span class="week-number">${String(w.week).padStart(2,'0')}</span><p class="week-date">${escapeHtml(dateLabel(w.date,{month:'short',day:'numeric'}))}</p></div><div class="agenda-week-title"><p>${ja ? '木曜日 · 4限' : 'Thursday · Period 4'} · ${escapeHtml(dateLabel(w.date))}</p><h2>${escapeHtml(localized(w,'title'))}</h2></div>${toggle}</div>`;
     if (locked) return `${heading}</article>`;
     const week = Number(w.week);
+    const details = agendaDetailsHtml(w);
+    const lecture = `<div class="agenda-content"><p class="agenda-overview">${escapeHtml(summary)}</p>${week === 11 ? `<p>${ja ? '担当：Yoh　資料制作：Koshee' : 'Led by Yoh · Materials by Koshee'}</p>` : ''}${details}</div>`;
+    const coffeeSignup = coffeeSignupHtml(w);
+    const lectureContent = coffeeSignup
+      ? `<div class="agenda-lecture-layout">${coffeeSignup}${lecture}</div>`
+      : lecture;
     const materials = week === 2 ? weekTwoReportHtml() + weekTwoFilmDiscussionHtml(w, summary)
       : week === 4 ? weekFourReportsHtml() + weekFourMaterialsHtml()
       : week === 5 ? guestReportsHtml(5) + weekFiveGalleryHtml()
@@ -514,7 +538,7 @@ function renderAgenda() {
       : week === 11 ? weekElevenMaterialsHtml(planning)
       : weekDocumentHtml(w.week);
     return `${heading}<div class="agenda-week-body" id="${bodyId}" ${isOpen ? '' : 'hidden'}>${speaker ? `<div class="agenda-speaker">${guestPhoto}<p class="speaker-line">${speaker}</p></div>` : ''}${materials}${week === 2 ? '' : lectureContent}${week === 1 ? weekOneMaterialsHtml() : ''}${week === 2 && details ? `<div class="agenda-content">${details}</div>` : ''}</div></article>`;
-  }).join('') + `<p class="schedule-note">${language === 'ja' ? '最終発表は2回を予定しています。もう一回の日程は未定です。' : 'Two final presentation sessions are intended. The second date is to be confirmed.'}</p>`;
+  }).join('');
   function setWeekOpen(week, open) {
     const button = target.querySelector(`.agenda-toggle[data-week="${week}"]`);
     if (!button) return;
