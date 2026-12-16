@@ -462,7 +462,7 @@ function renderHome() {
   const next = weeks.find(w => w.date >= today) || weeks.at(-1);
   if (!next) return;
   const title = localized(next,'title');
-  target.innerHTML = `<div><p class="kicker">${language === 'ja' ? '第' + next.week + '回 · ' : 'Week ' + next.week + ' · '}${escapeHtml(dateLabel(next.date))}</p><h2>${escapeHtml(title)}</h2><p>${escapeHtml(localized(next,'overview') || (language === 'ja' ? '詳細は後日案内します。' : 'Details forthcoming.'))}</p></div><a class="button button-light" href="agenda.html#week-${escapeHtml(next.week)}">${language === 'ja' ? '授業予定を開く' : 'Open this week'}</a>`;
+  target.innerHTML = `<div><p class="kicker">${language === 'ja' ? '第' + next.week + '回 · ' : 'Week ' + next.week + ' · '}${escapeHtml(dateLabel(next.date))}</p><h2>${escapeHtml(title)}</h2><p>${escapeHtml(localized(next,'overview') || (language === 'ja' ? '詳細は後日案内します。' : 'Details forthcoming.'))}</p></div><a class="button button-light" href="agenda.html${workshopWeeks.includes(next.week) ? '?week=' : '#week-'}${escapeHtml(next.week)}">${language === 'ja' ? '授業予定を開く' : 'Open this week'}</a>`;
 }
 let agendaReleaseTimer;
 const agendaSectionTitles = {
@@ -472,7 +472,6 @@ const agendaSectionTitles = {
   Discussion: {en: 'Group discussion', ja: 'グループ討論'},
   Outcome: {en: 'What to finish in class', ja: '授業内の成果物'},
   Format: {en: 'Presentation formats', ja: '発表形式'},
-  Presentation: {en: 'Five slides in three minutes', ja: '発表の構成（5枚・3分）'},
   Preparation: {en: 'Before next class', ja: '次回までに'},
   'After class': {en: 'After class', ja: '授業後'},
   Reaction: {en: 'Reflection', ja: '振り返り'},
@@ -491,6 +490,127 @@ function agendaDetailsHtml(week) {
     return `<div class="detail-block"><h3>${title[language]}</h3>${content}</div>`;
   }).join('');
 }
+// Weeks 12–14 use the same two-column reading order in the agenda and direct links.
+const workshopTabs = new Map();
+const workshopWeeks = ['12', '13', '14'];
+function workshopNav(current, planning) {
+  const ja = language === 'ja';
+  const labels = ja ? ['つくる', '試し合う', '発表する'] : ['Build', 'Test', 'Pitch'];
+  return `<nav class="workshop-nav" aria-label="${ja ? 'グループ課題' : 'Group project'}">
+    <a href="agenda.html${planning ? '?p' : ''}">← ${ja ? '授業予定' : 'Agenda'}</a>
+    ${workshopWeeks.map((id,i) => `<a href="agenda.html?week=${id}${planning ? '&amp;p' : ''}" ${current === id ? 'aria-current="page"' : ''}><b>${id}</b> ${labels[i]}</a>`).join('')}
+  </nav>`;
+}
+
+function workshopReports(ja) {
+  const reports = [
+    ['08', '82人の地図に載らないもの', 'What maps leave out · 82 voices', 'このアプリが見落としているのは誰？', 'Who does our app overlook?'],
+    ['09', '78人の「もしも」の想像力', 'Imagining “what if” · 78 voices', '止まったら誰が一番困る？', 'Who is most affected if it stops working?'],
+    ['10', '81人の選べる道', 'Paths we can choose · 81 voices', '一か所だけ変えるなら、どこ？', 'Which single change would help most?']
+  ];
+  return `<h4>${ja ? 'レポート分析' : 'Guest lecture reports'}</h4>
+    <div class="report-links">${reports.map(([id,title,en,question,prompt]) =>
+      `<a href="assets/week12/report-${id}.html" target="_blank" rel="noopener noreferrer">
+        <span>${id}</span><div><strong>${ja ? title : en}</strong><small>${ja ? question : prompt}</small></div><i aria-hidden="true">↗</i>
+      </a>`).join('')}</div>`;
+}
+
+function workshopGroups(week, ja) {
+  const islands = week === '13';
+  const groups = islands ? [[1,5,9,13,17],[2,6,10,14,18],[3,7,11,15],[4,8,12,16]]
+    : [[1,9,4,11,2,15,7,17,13],[10,3,12,5,14,8,16,6,18]];
+  return `<h4>${islands ? (ja ? '島分け案' : 'Proposed islands') : (ja ? '発表順の案' : 'Proposed pitch order')}</h4>
+    <div class="workshop-groups ${islands ? 'islands' : 'rounds'}">
+    ${groups.map((row,i) => `<div>
+      <strong>${islands ? (ja ? '島 ' : 'Island ') + (i+1) : (ja ? ['前半','後半'] : ['First half','Second half'])[i]}</strong>
+      <ol>${row.map(id => `<li>G${String(id).padStart(2,'0')}</li>`).join('')}</ol>
+    </div>`).join('')}</div>
+    <a class="workshop-sheet" href="viewer.html?deck=week${week}&amp;page=14">
+      ${islands ? (ja ? 'フィードバックカード' : 'Feedback card') : (ja ? '聞き手メモシート' : 'Audience note sheet')} <span aria-hidden="true">→</span>
+    </a>`;
+}
+
+function workshopGuide(week, ja) {
+  if (week === '12') return '';
+  const islands = week === '13';
+  const steps = islands
+    ? (ja ? ['紹介','操作','感想','交代'] : ['Introduce','Try','Respond','Switch'])
+    : (ja ? ['困りごと','2036年','デモ','愛と変化','締め'] : ['Problem','2036','Demo','Inclusion','Next step']);
+  const times = islands ? (ja ? ['2分','3分','4〜6分','1分'] : ['2 min','3 min','4–6 min','1 min']) : ['0:00','0:30','1:00','2:15','→ 3:00'];
+  const title = islands ? (ja ? '1グループの持ち時間' : 'Time per team') : (ja ? '3分ピッチの構成例' : 'A three-minute pitch');
+  const note = islands
+    ? (ja ? '島1・2は10分、島3・4は感想を2分延ばして12分。「いいね」「もっと」「もしも」「愛のチェック」の4つの視点で伝えます。' : 'Islands 1–2 take 10 minutes. Islands 3–4 take 12, with two extra minutes for feedback. Use “I like”, “I wish”, “What if” and “Who might be left out?”')
+    : (ja ? '第13回の声を受けて何を変えたか、誰を取りこぼさないための工夫かを伝え、次の一歩で締めます。' : 'Explain what you changed after peer feedback and who that helps. Close with one next step.');
+  return `<div class="workshop-guide"><h4>${title}</h4>
+    <ol>${steps.map((step,i) => `<li><b>${times[i]}</b>${step}</li>`).join('')}</ol><p>${note}</p></div>`;
+}
+
+function workshopHtml(w) {
+  const ja = language === 'ja';
+  const week = w.week;
+  const id = 'workshop-' + week;
+  const slides = week === '12' ? 18 : 14;
+  const rows = key => w.sections[key + (ja ? ' JP' : '')].split('\n').filter(Boolean)
+    .map(line => line.replace(/^- /, '').split(' | ').map(escapeHtml));
+  const plan = rows('Plan');
+  const prep = rows('Preparation');
+  const index = Number(week) - 12;
+  const prepLabel = (ja ? ['1月7日までに','1月14日までに','個人レポート'] : ['Before Jan 7','Before Jan 14','Individual report'])[index];
+  const prepTitle = (ja ? ['見せ合いの準備','3分ピッチの準備','エンジニアとしての未来をデザインする']
+    : ['Ready for peer testing','Ready for the pitch','Designing your future as an engineer'])[index];
+  const selected = workshopTabs.get(week) || 0;
+  const labels = [ja ? '授業中' : 'In class', prepLabel];
+  const panels = [
+    `<div class="workshop-layout">
+      <div class="workshop-materials">
+        <a class="workshop-deck" href="viewer.html?deck=week${week}">
+          <img src="assets/week${week}/slides/slide-01.jpg" width="1920" height="1080" alt="">
+          <span><strong>${ja ? '講義スライドを開く' : 'Open lecture slides'}</strong><small>Koshee · ${slides}${ja ? '枚' : ' slides'}</small><i aria-hidden="true">→</i></span>
+        </a>
+        ${week === '12' ? workshopReports(ja) : workshopGroups(week, ja)}
+      </div>
+      <div class="workshop-plan">
+        <div class="workshop-plan-head"><h3>${ja ? '授業の流れ' : 'Class agenda'}</h3><small>${ja ? '100分の目安' : 'Suggested · 100 min'}</small></div>
+        <ol class="workshop-timeline">${plan.map(([time,title,detail]) => `<li>
+          <time datetime="${time}">${time}</time>
+          <div><h4>${title}</h4><p>${detail}</p></div>
+        </li>`).join('')}</ol>
+        <div class="workshop-end">16:40 <span>${ja ? '終了' : 'End'}</span></div>
+        ${workshopGuide(week,ja)}
+      </div>
+    </div>`,
+    `<div class="workshop-prep">
+      <div><h3>${prepTitle}</h3><a href="viewer.html?deck=week${week}&amp;page=${week === '12' ? 17 : 11}">${ja ? '関連スライドを見る' : 'View the related slide'} →</a></div>
+      <ol>${prep.map(([title,detail]) => `<li><h4>${title}</h4><p>${detail}</p></li>`).join('')}</ol>
+    </div>`
+  ];
+  return `<div class="workshop" data-workshop="${week}">
+    <div role="tablist" aria-label="${escapeHtml(localized(w,'title'))}">${labels.map((label,i) => `<button type="button" role="tab" id="${id}-tab-${i}" aria-selected="${selected === i}" aria-controls="${id}-panel-${i}" tabindex="${selected === i ? 0 : -1}">${label}</button>`).join('')}</div>
+    ${panels.map((panel,i) => `<div role="tabpanel" id="${id}-panel-${i}" aria-labelledby="${id}-tab-${i}" ${selected === i ? '' : 'hidden'}>${panel}</div>`).join('')}
+  </div>`;
+}
+
+function initWorkshopTabs(workshop) {
+  const tabs = [...workshop.querySelectorAll('[role="tab"]')];
+  function select(index) {
+    workshopTabs.set(workshop.dataset.workshop, index);
+    tabs.forEach((tab,i) => {
+      tab.tabIndex = index === i ? 0 : -1;
+      tab.setAttribute('aria-selected', String(index === i));
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = index !== i;
+    });
+    tabs[index].focus({preventScroll:true});
+  }
+  tabs.forEach((tab,i) => {
+    tab.addEventListener('click', () => select(i));
+    tab.addEventListener('keydown', e => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      select(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1-i);
+    });
+  });
+}
+
 function renderAgenda() {
   clearTimeout(agendaReleaseTimer);
   const target = document.querySelector('#agenda-list'); if (!target) return;
@@ -505,25 +625,31 @@ function renderAgenda() {
   const linkedWeek = location.hash.match(/^#week-(\d+)$/)?.[1];
   const ja = language === 'ja';
   const weekIndex = `<nav class="agenda-week-index" aria-label="${ja ? '各週へ移動' : 'Jump to a week'}">${weeks.map(w => `<a href="#week-${escapeHtml(w.week)}" data-week="${escapeHtml(w.week)}" aria-label="${ja ? '第' + String(w.week).padStart(2,'0') + '回' : 'Week ' + String(w.week).padStart(2,'0')} · ${escapeHtml(dateLabel(w.date))}"><span>${ja ? '第' : 'WEEK '}${String(w.week).padStart(2,'0')}${ja ? '回' : ''}</span><strong>${escapeHtml(dateLabel(w.date,{month:'short',day:'numeric'}))}</strong></a>`).join('')}</nav>`;
-  target.innerHTML = weekIndex + weeks.map(w => {
+  const focusWeek = workshopWeeks.includes(parameters.get('week')) ? parameters.get('week') : null;
+  target.closest('main').classList.toggle('workshop-focus', !!focusWeek);
+  const visibleWeeks = focusWeek ? weeks.filter(w => w.week === focusWeek) : weeks;
+  target.innerHTML = (focusWeek ? workshopNav(focusWeek, planning) : weekIndex) + visibleWeeks.map(w => {
     const locked = !planning && Date.parse(w.release_at) > now;
     const guest = guests.find(g => g.id === w.guest_id);
     const speaker = guest ? `<a href="guests.html#${escapeHtml(guest.id)}">${language === 'ja' ? 'ゲスト：' : 'Guest: '}${escapeHtml(localized(guest,'name'))} ↗</a>` : '';
     const guestPhoto = guest?.image ? `<a class="agenda-guest-photo" href="guests.html#${escapeHtml(guest.id)}" aria-label="${escapeHtml(localized(guest,'name'))}"><img src="content/guests/${encodeURIComponent(guest.image)}" alt="" loading="lazy"></a>` : '';
     const summary = localized(w,'overview') || (language === 'ja' ? '詳細は後日案内します。' : 'Details forthcoming.');
-    const isOpen = !locked && (agendaOpenState.get(w.week) ?? (Number(w.week) === 1 || planning || w.date <= today || String(w.week) === linkedWeek));
+    const isOpen = !locked && (!!focusWeek || (agendaOpenState.get(w.week) ?? (Number(w.week) === 1 || planning || w.date <= today || String(w.week) === linkedWeek)));
     const weekLabel = `${ja ? '第' : 'Week '}${String(w.week).padStart(2,'0')}${ja ? '回' : ''}`;
     const toggleLabel = isOpen ? (ja ? '閉じる' : 'Collapse') : (ja ? '開く' : 'Expand');
     const bodyId = `week-${escapeHtml(w.week)}-body`;
     const releaseTime = locked ? new Intl.DateTimeFormat(ja ? 'ja-JP' : 'en-GB', {
       timeZone: 'Asia/Tokyo', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
     }).format(new Date(w.release_at)) : '';
-    const toggle = locked
+    const toggle = focusWeek && !locked ? '' : locked
       ? `<time class="agenda-release" datetime="${escapeHtml(w.release_at)}">${ja ? `${releaseTime} 公開` : `Opens ${releaseTime} JST`}</time>`
       : `<button class="agenda-toggle" type="button" data-week="${escapeHtml(w.week)}" aria-controls="${bodyId}" aria-expanded="${isOpen}" aria-label="${toggleLabel} ${weekLabel}"><span class="agenda-toggle-label">${toggleLabel}</span><span class="agenda-toggle-symbol" aria-hidden="true">${isOpen ? '−' : '+'}</span></button>`;
     const heading = `<article class="agenda-week" id="week-${escapeHtml(w.week)}"><div class="agenda-week-heading"><div class="agenda-week-number"><span class="week-number">${String(w.week).padStart(2,'0')}</span><p class="week-date">${escapeHtml(dateLabel(w.date,{month:'short',day:'numeric'}))}</p></div><div class="agenda-week-title"><p>${ja ? '木曜日 · 4限' : 'Thursday · Period 4'} · ${escapeHtml(dateLabel(w.date))}</p><h2>${escapeHtml(localized(w,'title'))}</h2></div>${toggle}</div>`;
     if (locked) return `${heading}</article>`;
     const week = Number(w.week);
+    if (workshopWeeks.includes(w.week)) {
+      return `${heading}<div class="agenda-week-body" id="${bodyId}" ${isOpen ? '' : 'hidden'}>${workshopHtml(w)}</div></article>`;
+    }
     const details = agendaDetailsHtml(w);
     const lecture = week === 11
       ? `<div class="agenda-content agenda-content--timeline">${details}<a class="agenda-submission-link" href="week11-submission.html">${ja ? 'UNIPA個人提出の案内' : 'Individual UNIPA submission'} <span aria-hidden="true">→</span></a><p class="agenda-instructor">${ja ? '担当：Yoh　資料制作：Koshee' : 'Led by Yoh · Materials by Koshee'}</p></div>`
@@ -554,6 +680,7 @@ function renderAgenda() {
   }
   target.querySelectorAll('.agenda-toggle').forEach(button => button.addEventListener('click', () => setWeekOpen(button.dataset.week, button.getAttribute('aria-expanded') !== 'true')));
   target.querySelectorAll('.agenda-week-index a').forEach(link => link.addEventListener('click', () => setWeekOpen(link.dataset.week, true)));
+  target.querySelectorAll('[data-workshop]').forEach(initWorkshopTabs);
   initEngineerMapViewers();
   initWeekOneTabs('week-one-presentation-tabs');
   initWeekOneTabs('week-one-map-tabs');
@@ -614,7 +741,7 @@ document.addEventListener('click', event => {
   if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
   const url = new URL(link.href);
   if (url.origin !== location.origin || !/\/(index|agenda|guests|reactions|project|resources)\.html$/.test(url.pathname)) return;
-  if (url.pathname === location.pathname && url.hash) return;
+  if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
   event.preventDefault();
   openCoursePage(url).catch(() => { location.href = url.href; });
 });

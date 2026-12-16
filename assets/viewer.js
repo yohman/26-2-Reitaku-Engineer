@@ -14,8 +14,11 @@ const viewerError = viewer.querySelector('[data-viewer-error]');
 const languageButton = document.querySelector('[data-language-toggle]');
 const parameters = new URLSearchParams(location.search);
 const requestedDeck = parameters.get('deck');
-const deckKey = ['yoh', '2025'].includes(requestedDeck) ? 'yoh' : ['vibe', 'studio', 'oishi', 'sdgs', 'group-work'].includes(requestedDeck) ? requestedDeck : 'course';
+const deckKey = ['yoh', '2025'].includes(requestedDeck) ? 'yoh' : ['vibe', 'studio', 'oishi', 'sdgs', 'group-work', 'week12', 'week13', 'week14'].includes(requestedDeck) ? requestedDeck : 'course';
 const decks = {
+  week12: {week: 12, pages: 18, pdf: 'assets/week12/lecture.pdf', slides: 'assets/week12/slides', title: {en: 'Build a prototype others can try', ja: 'ふりかえりとプロトタイプづくり'}, short: {en: 'Build and test', ja: '試作とテスト'}},
+  week13: {week: 13, pages: 14, pdf: 'assets/week13/lecture.pdf', slides: 'assets/week13/slides', title: {en: 'Peer feedback in four islands', ja: '島での相互フィードバック会'}, short: {en: 'Peer feedback', ja: '相互フィードバック'}},
+  week14: {week: 14, pages: 14, pdf: 'assets/week14/lecture.pdf', slides: 'assets/week14/slides', title: {en: 'Three-minute pitches', ja: '最終発表・3分ピッチ'}, short: {en: 'Final pitches', ja: '3分ピッチ'}},
   course: {week: 1, pages: 57, pdf: 'assets/week01/麗澤流エンジニア2026_1.pdf', slides: 'assets/week01/slides-2026', title: {en: 'Reitaku Engineering · Week 1', ja: '麗澤流エンジニア 第1回'}, short: {en: 'Course introduction', ja: '授業イントロ'}},
   yoh: {week: 1, pages: 10, pdf: 'assets/week01/week01-slides.pdf', slides: 'assets/week01/slides', title: {en: 'Yoh’s engineering story', ja: 'Yohのエンジニア・ストーリー'}, short: {en: 'Yoh’s presentation', ja: 'Yohのプレゼン'}},
   vibe: {week: 4, pages: 241, pdf: 'assets/week02/vibe-coding-textbook.pdf', cover: 'assets/week02/vibe-coding-cover.jpg', title: {en: 'Vibe Coding: App Development Textbook', ja: 'Vibe Codingからはじめるアプリ開発の教科書'}, short: {en: 'Vibe Coding textbook', ja: 'Vibe Codingの教科書'}},
@@ -53,7 +56,9 @@ function setLanguage() {
   document.querySelector('.viewer-heading .eyebrow').textContent = language === 'ja' ? `第${deck.week}回 · ${deckKey === 'vibe' ? '参考教材' : '講義資料'}` : `WEEK ${String(deck.week).padStart(2, '0')} · ${deckKey === 'vibe' ? 'COURSE MATERIAL' : 'PRESENTATION'}`;
   const backLink = document.querySelector('.viewer-site-header .site-nav a');
   const previewQuery = parameters.has('p') || parameters.has('planning') ? '?p' : '';
-  backLink.href = `agenda.html${previewQuery}#week-${deck.week}`;
+  backLink.href = deck.week >= 12
+    ? `agenda.html?week=${deck.week}${previewQuery ? '&p' : ''}`
+    : `agenda.html${previewQuery}#week-${deck.week}`;
   backLink.textContent = language === 'ja' ? '授業予定に戻る' : 'Back to agenda';
   const deckTabs = document.querySelector('.viewer-deck-tabs');
   deckTabs.hidden = deck.week !== 1;
