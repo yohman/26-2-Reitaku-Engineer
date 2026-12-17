@@ -432,6 +432,9 @@ html[lang="ja"] .agenda-week-title h2 { letter-spacing: .01em; }
 .rounds ol { grid-template-columns:repeat(9,1fr); gap:.25rem; margin-top:.25rem; font-size:clamp(.75rem,1.5cqw,.95rem); }
 .rounds strong { color:var(--orange); }
 .workshop-sheet { display:flex; justify-content:space-between; margin-top:.6rem; padding:.7rem .8rem; border-radius:6px; background:#173038; color:var(--aqua); font:600 .95rem/1.5 var(--sans); }
+.workshop-map { align-items:center; gap:.8rem; padding:.95rem 1.1rem; background:#242236; color:#e2d6ff; }
+.workshop-map small { display:block; margin-top:.28rem; color:var(--subtle); font-weight:400; }
+.workshop-map:is(:hover,:focus-visible) { background:#33304b; }
 .workshop-guide { margin-top:1.6rem; }
 .workshop-guide ol { display:flex; margin:.8rem 0; gap:3px; border-radius:6px; overflow:hidden; }
 .workshop-guide li { flex:1; background:#1b3b40; padding:.6rem .15rem; text-align:center; font:500 .87rem/1.4 var(--sans); }
@@ -449,9 +452,9 @@ html[lang="ja"] .agenda-week-title h2 { letter-spacing: .01em; }
 @container (max-width:850px) {
   .workshop-layout,.workshop-prep { grid-template-columns:1fr; }
   .workshop-materials { display:grid; grid-template-columns:1fr 1fr; column-gap:1.4rem; align-content:start; }
-  .workshop-deck { grid-column:1; grid-row:1/5; align-self:start; }
+  .workshop-sources { grid-column:1; grid-row:1/5; align-self:start; }
   .workshop-materials h4 { margin-top:0; }
-  .workshop-materials > :not(.workshop-deck) { grid-column:2; }
+  .workshop-materials > :not(.workshop-sources) { grid-column:2; }
 }
 @container (max-width:660px) {
   .workshop-materials { display:block; }

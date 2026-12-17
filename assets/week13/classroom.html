@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>第13回 ｜ ペア発表・教室マップ</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#111;--active:#c6a8ff;--ink:#f6f6f6;--secondary:#a3a3a3;--quiet:#777;--room:#595959;--num:Arial,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-feature-settings:"palt";-webkit-font-smoothing:antialiased}
+button{cursor:pointer;touch-action:manipulation;color:inherit;background:none;padding:0;border:0;font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid #ddd;outline-offset:3px}
+button:disabled{opacity:.28;cursor:default}
+h1,h2,p{margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(205px,18.5vw,425px);height:100vh;height:100dvh;min-height:560px}
+.map{display:flex;flex-direction:column;padding:0 1.7vw;min-width:0}
+header,.front,.rear,.tools,.views,.legend,.barHead,.actions,.options,.title{display:flex;align-items:center}
+header{height:11%;justify-content:space-between;padding-inline:.7vw;gap:1em}
+h1{font-weight:650;font-size:clamp(19px,1.7vw,43px);letter-spacing:.01em}
+h1 small{color:#858585;font-size:.55em;font-weight:500;vertical-align:.2em;margin-right:1em;letter-spacing:.08em}
+.legend{gap:1.1em;font-weight:600;font-size:clamp(14px,1.1vw,29px);color:#aaa}
+.legend .key:first-child{color:var(--active)}
+.legend i{font:400 1.5em/1 var(--num);color:#818181}
+.views,.tools{gap:1.4vw}
+.views button,#full{color:#909090;min-height:40px;font-size:clamp(13px,1vw,24px);font-weight:500}
+.views button[aria-pressed=true]{color:#fff;font-weight:700}
+#full{display:grid;place-items:center;width:2em}
+#full svg{width:1.42em;height:1.42em}
+.front,.rear{justify-content:space-around;letter-spacing:.18em;color:var(--room);font-size:clamp(10px,.84vw,21px);user-select:none;font-weight:500}
+.front{height:6.2%}
+.screen{color:#5b5b5b;background:#171717;width:27%;text-align:center;padding:.35em 0}
+.podium{width:10%;text-align:center}
+.rear{height:6.5%;padding-bottom:1vh}
+.door{display:flex;gap:3px;justify-content:center;width:10%}
+.door:before,.door:after{content:'←';display:grid;place-items:center;color:#565656;background:#181818;font:500 1.18em/1 var(--num);height:1.56em;flex:1}
+.door:after{content:'→'}
+.floor{position:relative;isolation:isolate;flex:1;min-height:0}
+.grid{position:absolute;inset:0 0 10%;display:grid;grid-template-columns:1fr 5% 1fr 7% 1fr 5% 1fr 7% 1fr 5% 1fr;grid-template-rows:1fr 9% 1fr 9% 1fr}
+.seat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;container-type:size;transition:background-color .15s}
+.seat[aria-expanded=true]{background:#202020}
+.seat .num{display:block;font:700 min(47cqw,39cqh)/1 var(--num);letter-spacing:-.025em;color:var(--active);transition:color .32s}
+.num small{font:600 .53em/1 var(--num);letter-spacing:-.015em;margin-right:.1em}
+.seat .topic{font-weight:600;color:#d2d2d2;font-size:min(11cqw,9.65cqh);display:flex;align-items:center;justify-content:center;line-height:1.25;min-height:2.5em;padding:0 .1em;text-wrap:balance;word-break:auto-phrase;margin:4.5cqh 0 2.8cqh;transition:color .32s}
+.seat .role{color:#929292;font-size:min(9.3cqw,8.1cqh);line-height:1.25;font-weight:450;letter-spacing:.02em}
+.role b{font:600 1.04em var(--num);margin-right:.28em}
+.listen .num{color:#999}
+.listen .topic{font-weight:500;color:#a0a0a0}
+.listen .role{color:#898989}
+.overview .num{color:#eee}
+.overview .topic{color:#c1c1c1}
+.overview .role{color:#828282}
+#routes{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+#routes .path{stroke-dasharray:5 10;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cue{position:absolute;bottom:0;height:10%;width:100%;display:grid;place-items:center;font-size:clamp(12px,1vw,22px);letter-spacing:.035em;color:#aaa}
+#cue>span{background:var(--bg);padding:.3em 1.1em;text-align:center}
+#cue.corner span{font-weight:600;color:#efefef}
+aside{display:flex;flex-direction:column;min-width:0;justify-content:center;gap:5.4vh;padding:3vh 1.75vw;background:var(--panel);container-type:inline-size}
+.barHead,.options,.title{justify-content:space-between}
+.barHead{color:var(--secondary);font-size:clamp(11.5px,5.55cqw,22px);font-weight:500}
+#status{color:#aaa}
+#time{display:block;text-align:center;font:500 min(29cqw,8.7vh)/1.1 var(--num);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:#ddd;margin:.27em 0 .32em -.04em}
+#time.warn{font-weight:750}
+.actions{gap:.3vw}
+.actions button{color:#bbb;font-weight:600;font-size:clamp(12px,6cqw,23px);height:clamp(36px,4.9vh,76px);display:grid;place-items:center;flex:1}
+.actions #start{background:#303030;flex:2.5;color:#eee;border-radius:4px}
+.actions svg{width:1.1em;height:1.1em}
+#reset{font-size:clamp(17px,8.8cqw,30px)}
+h2{font-size:1em;font-weight:500;color:#aaa}
+#runs{display:grid;margin-top:1.85vh}
+.run{display:grid;grid-template-columns:24% 1fr;text-align:left;align-items:center;min-height:clamp(58px,10.65vh,178px);color:#959595}
+.run em{font:500 clamp(18px,9.8cqw,44px)/1 var(--num);letter-spacing:-.02em;color:#717171;font-variant-numeric:tabular-nums}
+.run strong{display:block;font-size:clamp(13px,6.2cqw,24px);line-height:1.3;font-weight:500}
+.run > div{position:relative}
+.run small{position:absolute;top:calc(100% + .36em);left:0;visibility:hidden;pointer-events:none;font-size:clamp(10.5px,5.3cqw,20px);color:#aaa;line-height:1.3}
+.run:focus-visible small{visibility:visible}
+@media(hover:hover){.run:hover small{visibility:visible}}
+@media(hover:none){.run:focus small{visibility:visible}}
+.run[aria-current=step] em{color:var(--active);font-weight:650}
+.run[aria-current=step] strong{color:#e0e0e0;font-weight:600}
+.run[aria-current=step] small{color:#c9c9c9}
+.run.done:not([aria-current=step]){opacity:.77}
+.options{font-size:clamp(11px,5.3cqw,20px);color:#aaa;gap:.4em}
+.options label{display:flex;align-items:center;gap:.56em;cursor:pointer;min-height:36px}
+input{margin:0;width:1.2em;height:1.2em;accent-color:#d6d6d6}
+#restart{font-size:.96em;color:#929292;min-height:36px}
+#hint:empty{display:none}
+#hint{font-size:clamp(10.5px,4.95cqw,18px);line-height:1.65;color:#757575;margin-top:-3.6vh}
+@media(hover:hover){
+.views button:hover,.actions button:not(:disabled):hover,#full:hover,#restart:hover,.run:hover strong{color:#fff}
+.actions #start:hover{color:#fff;background:#464646}
+.run:not([aria-current=step]):hover em{color:#ddd}
+}
+#people{position:fixed;z-index:5;background:#f1f1ef;color:#111;width:clamp(322px,26vw,550px);max-width:94vw;max-height:95vh;overflow:auto;padding:clamp(18px,1.6vw,38px);box-shadow:0 16px 60px #0008;border-radius:4px;container-type:inline-size}
+#people h2{font:700 11cqw/1 var(--num);letter-spacing:-.02em;color:#141414}
+#people h2 small{font:500 5cqw sans-serif;margin-left:1em;letter-spacing:0;color:#6c6c6c}
+#people button{font:400 9cqw/1 Arial;color:#555;min-width:32px}
+#partners{margin-top:5cqw}
+#partners div{display:flex;align-items:baseline;gap:6cqw;color:#555;padding:2.7cqw 0}
+#partners strong{font-size:5.5cqw;font-weight:500}
+#partners small{font:500 5cqw var(--num);color:#777}
+#partners [aria-current=step] strong{color:#080808;font-weight:750}
+#partners [aria-current=step] small{color:#63449a;font-weight:700}
+#change{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);padding:1.7em 3em;background:#eee;color:#222;text-align:center;font-size:clamp(13px,1.25vw,38px);pointer-events:none;width:max-content;max-width:96vw;box-shadow:0 15px 80px #000a;border-radius:4px}
+#change b{display:block;color:#101010;font-size:2.1em;line-height:1.22;margin-bottom:.3em}
+@media(max-height:700px) and (min-width:961px){
+aside{gap:2.6vh}#hint{display:none}.run{min-height:10vh}
+}
+@media(max-width:960px){
+main{grid-template-columns:1fr;height:auto;min-height:0}
+.map{height:clamp(490px,min(72vw,64vh),690px);padding:0 2.2vw}
+aside{container-type:normal;display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:12px 6vw;padding:20px 4vw}
+#runs{grid-template-columns:1fr 1fr;column-gap:2vw;margin-top:5px}
+.run{min-height:64px}.run em{font-size:2.7vw}.run strong{font-size:max(12px,1.55vw)}.run small{font-size:max(10px,1.3vw)}
+#time{font-size:7.2vw}.barHead,.options{font-size:max(11px,1.5vw)}
+.actions button{font-size:max(12px,1.55vw)}#reset{font-size:2.5vw}
+#hint{font-size:max(11px,1.35vw);margin:0}
+}
+@media(max-width:660px){
+.map{height:clamp(425px,92vw,580px)}
+header{height:14%;flex-wrap:wrap;align-content:center;gap:4px 12px}
+h1{font-size:17px}h1 small{display:none}
+.legend{order:3;width:100%;justify-content:center;font-size:12px}
+.tools,.views{gap:13px}.views button,#full{font-size:12px;min-height:30px}
+.front,.rear{font-size:9px}.door{width:13%}
+.seat .num{font-size:min(49cqw,35cqh)}.seat .topic{font-size:min(16cqw,11.3cqh);margin:3cqh 0;min-height:3.75em;line-height:1.22}
+.seat .role{font-size:min(14.5cqw,10cqh)}.role span{display:none}.role b{margin:0}.role b:before{content:"相手 ";font:400 .87em sans-serif}
+#cue{font-size:10px}
+aside{display:flex;align-items:stretch;padding:20px;gap:20px}
+.clock{display:grid;grid-template-columns:1fr 1.75fr;gap:5px 12px;align-items:center}
+.barHead{grid-column:1/-1;font-size:13px}
+#time{font-size:8.7vw;text-align:left;margin:0}
+.actions button{font-size:13px}#reset{font-size:22px}
+.run{grid-template-columns:23% 1fr}.run em{font-size:4.8vw}.run strong{font-size:12px}.run small{font-size:10px}
+.options{font-size:12px}#hint{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="map" aria-label="教室の座席と発表の向き">
+<header>
+<h1><small>第13回</small>ペア発表</h1>
+<div class="legend" id="legend"><span class="key">発表</span><i aria-hidden="true">→</i><span class="key">聞き手</span></div>
+<div class="tools">
+<div class="views"><button id="seats" aria-pressed="false">座席表</button><button id="pairs" aria-pressed="true">ペア発表</button></div>
+<button id="full" title="全画面表示" aria-label="全画面表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div>
+</header>
+<div class="front"><div class="screen">スクリーン</div><div class="podium">教卓</div><div class="screen">スクリーン</div></div>
+<div class="floor" id="floor">
+<svg id="routes" aria-hidden="true"></svg>
+<div class="grid" id="grid"></div>
+<div id="cue"><span></span></div>
+</div>
+<div class="rear" aria-label="教室後方・引き戸4か所"><div class="door"></div><div class="door"></div>出入口<div class="door"></div><div class="door"></div></div>
+</section>
+<aside aria-label="進行パネル">
+<div class="clock">
+<div class="barHead"><span id="current">第1ターン</span><span id="status" aria-live="polite">開始前</span></div>
+<time id="time" role="timer">05:00</time>
+
+<div class="actions">
+<button id="prev" title="前のターン" aria-label="前のターン"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="m15 5-7 7 7 7"/></svg></button>
+<button id="start">開始</button>
+<button id="next" title="次のターン" aria-label="次のターン"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="reset" title="このターンを5分に戻す" aria-label="このターンを5分に戻す">↺</button>
+</div>
+</div>
+<section><div class="barHead"><h2>タイムライン</h2><span>各5分</span></div><div id="runs"></div></section>
+<div class="options"><label><input type="checkbox" id="auto" checked>自動で交代</label><button id="restart">最初に戻る</button></div>
+<p id="hint" role="status"></p>
+</aside>
+</main>
+<div id="change" role="status" hidden></div>
+<section id="people" aria-label="ペア発表の順番" hidden><div class="title"><h2></h2><button aria-label="閉じる">×</button></div><div id="partners"></div></section>
+<script>
+'use strict';
+const groups={
+  "1": {
+    "topic": "冷蔵庫の余りを料理に",
+    "size": 6
+  },
+  "2": {
+    "topic": "食材の期限を見える化 A",
+    "size": 6
+  },
+  "3": {
+    "topic": "食材の期限を見える化 B",
+    "size": 6
+  },
+  "4": {
+    "topic": "ごみ分別の基本",
+    "size": 5
+  },
+  "5": {
+    "topic": "地域で違うごみのルール",
+    "size": 5
+  },
+  "6": {
+    "topic": "面倒に負けないごみ捨て",
+    "size": 6
+  },
+  "7": {
+    "topic": "プラごみと海と行動",
+    "size": 6
+  },
+  "8": {
+    "topic": "魚と海の生きもの",
+    "size": 6
+  },
+  "9": {
+    "topic": "睡眠・朝・気分",
+    "size": 6
+  },
+  "10": {
+    "topic": "体と食事と薬",
+    "size": 5
+  },
+  "11": {
+    "topic": "課題と締切の管理",
+    "size": 6
+  },
+  "12": {
+    "topic": "学び方を支える",
+    "size": 5
+  },
+  "13": {
+    "topic": "モノと服を長く使う",
+    "size": 6
+  },
+  "14": {
+    "topic": "食費と家計",
+    "size": 6
+  },
+  "15": {
+    "topic": "エネルギーと節電",
+    "size": 6
+  },
+  "16": {
+    "topic": "まち・移動・防災",
+    "size": 6
+  },
+  "17": {
+    "topic": "働く・進路を選ぶ",
+    "size": 6
+  },
+  "18": {
+    "topic": "安全・公正・対話",
+    "size": 6
+  }
+};
+const byId=id=>document.getElementById(id), code=n=>'G'+String(n).padStart(2,'0');
+const rows=[[16,13,10,7,4,1],[17,14,11,8,5,2],[18,15,12,9,6,3]];
+const horizontal=rows.flatMap(row=>[0,2,4].map(i=>[row[i],row[i+1]]));
+const vertical=[...rows[0].map((n,i)=>[n,rows[1][i]]),[15,12],[9,6],[18,3]];
+const turns=[horizontal,horizontal.map(([a,b])=>[b,a]),vertical,vertical.map(([a,b])=>[b,a])];
+const titles=[['隣のグループへ','左側が発表'],['役割を交代','右側が発表'],['ペアを変更','前列と後列の左側が発表'],['役割を交代','2列目と後列の右側が発表']];
+const cards={},buttons=[],duration=300000;
+let turn=0,overview=false,left=duration,deadline=0,playing=false,finished=false,pinned=null,shown=null,leaveId;
+const panel=byId('people'),floor=byId('floor'),routes=byId('routes');
+const el=(tag,txt='')=>{const e=document.createElement(tag);e.textContent=txt;return e};
+function dismiss(){
+ clearTimeout(leaveId);
+ if(shown)cards[shown].setAttribute('aria-expanded','false');
+ panel.hidden=true;shown=null;pinned=null;
+}
+function placePanel(){
+ if(!shown)return;
+ const r=cards[shown].getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight;
+ const x=r.right+10+w<innerWidth?r.right+10:r.left-10-w>0?r.left-10-w:Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2));
+ let y=r.top+r.height/2-h/2;
+ if(innerWidth<620)y=r.bottom+10+h<innerHeight?r.bottom+10:Math.max(8,r.top-h-10);
+ panel.style.left=x+'px';panel.style.top=Math.max(6,Math.min(innerHeight-h-6,y))+'px';
+}
+// The proposed island list follows the group numbers in steps of four.
+const island=n=>(n-1)%4+1;
+function reveal(n,lock=false){
+ if(pinned&&!lock)return;
+ dismiss();shown=n;pinned=lock?n:null;
+ cards[n].setAttribute('aria-expanded','true');
+ panel.querySelector('h2').replaceChildren(code(n),el('small','島 '+island(n)+'（案） · '+groups[n].size+'人'));
+ byId('partners').replaceChildren(...turns.map((pairs,i)=>{
+  const [sender,listener]=pairs.find(pair=>pair.includes(n));
+  const role=sender===n?code(listener)+' に発表':code(sender)+' の発表を聞く';
+  const row=el('div');
+  row.append(el('small','0'+(i+1)),el('strong',role));
+  if(i===turn&&!overview)row.setAttribute('aria-current','step');
+  return row;
+ }));
+ panel.hidden=false;placePanel();
+}
+function later(){clearTimeout(leaveId);if(!pinned)leaveId=setTimeout(dismiss,140)}
+panel.onpointerenter=()=>clearTimeout(leaveId);panel.onpointerleave=later;
+panel.querySelector('button').onclick=dismiss;
+document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!e.target.closest('.seat'))dismiss()});
+rows.forEach((row,r)=>row.forEach((n,col)=>{
+ const b=cards[n]=el('button');b.className='seat';b.style.gridRow=2*r+1;b.style.gridColumn=2*col+1;
+ b.dataset.group=code(n);b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','people');
+ b.innerHTML='<strong class="num"></strong><strong class="topic"></strong><span class="role"></span>';
+ b.querySelector('.num').replaceChildren(el('small','G'),code(n).slice(1));b.querySelector('.topic').textContent=groups[n].topic;
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!pinned){clearTimeout(leaveId);leaveId=setTimeout(()=>reveal(n),180)}};
+ b.onpointerleave=later;b.onclick=()=>pinned===n?dismiss():reveal(n,true);
+ byId('grid').append(b);
+}));
+titles.forEach(([title,detail],i)=>{
+ const b=el('button');b.className='run';const d=el('div'),help=el('small',detail);
+ help.id='turn-detail-'+i;b.setAttribute('aria-describedby',help.id);
+ d.append(el('strong',title),help);
+ b.append(el('em','0'+(i+1)),d);b.onclick=()=>select(i);byId('runs').append(b);buttons.push(b)
+});
+function draw(){
+ routes.replaceChildren();if(overview)return;
+ const box=floor.getBoundingClientRect();
+ const rect=n=>{const b=cards[n].getBoundingClientRect(),num=cards[n].querySelector('.num').getBoundingClientRect();return {l:b.left-box.left,r:b.right-box.left,t:b.top-box.top,b:b.bottom-box.top,x:b.left-box.left+b.width/2,y:num.top-box.top+num.height*.54}};
+ const svg=(tag,attr)=>{const p=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attr))p.setAttribute(k,v);routes.append(p);return p};
+ const stroke=Math.max(1.5,Math.min(4,box.width*.00255));
+ for(const [a,b] of turns[turn]){
+  const A=rect(a),B=rect(b),corner=Math.abs(a-b)===15;
+  let dx=0,dy=0,x,y,path;
+  if(corner){
+   const baseline=box.height*.95;
+   x=B.x;y=B.b+4;dy=-1;
+   path='M'+A.x+' '+(A.b+2)+'V'+baseline+'H'+x+'V'+y;
+  }else if(Math.abs(A.x-B.x)<1){
+   const pad=(Math.abs(A.y-B.y)-(A.b-A.t))*.19;
+   dy=Math.sign(B.y-A.y);x=A.x;y=dy>0?B.t-pad:B.b+pad;
+   path='M'+x+' '+(dy>0?A.b+pad:A.t-pad)+'V'+y;
+  }else{
+   const pad=(Math.abs(A.x-B.x)-(A.r-A.l))*.21;
+   dx=Math.sign(B.x-A.x);x=dx>0?B.l-pad:B.r+pad;y=B.y;
+   path='M'+(dx>0?A.r+pad:A.l-pad)+' '+y+'H'+x;
+  }
+  const size=Math.max(4,Math.min(box.width*.009,box.height*.019,16));
+  const color=corner?'#777':'#999';
+  svg('path',{d:path,stroke:color,'stroke-width':stroke,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',class:corner?'path':''});
+  svg('path',{d:'M'+(x-dx*size-dy*size*.72)+' '+(y-dy*size+dx*size*.72)+'L'+x+' '+y+'L'+(x-dx*size+dy*size*.72)+' '+(y-dy*size-dx*size*.72),stroke:color,'stroke-width':stroke,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+ }
+}
+function render(){
+ byId("change").hidden=true;
+ dismiss();
+ byId('seats').setAttribute('aria-pressed',overview);byId('pairs').setAttribute('aria-pressed',!overview);
+ byId('legend').style.visibility=overview?'hidden':'';
+ buttons.forEach((b,i)=>{b.setAttribute('aria-current',i===turn?'step':'false');b.classList.toggle('done',i<turn||finished)});
+ for(const pair of turns[turn]){
+  pair.forEach((n,i)=>{
+   const card=cards[n],other=pair[1-i];
+   card.className='seat '+(overview?'overview':i?'listen':'present');
+   const label=card.querySelector('.role');
+   if(overview)label.textContent='島 '+island(n)+'　'+groups[n].size+'人';
+   else label.replaceChildren(el('b',code(other)),el('span',i?'の発表を聞く':'に発表'));
+   card.setAttribute('aria-label',code(n)+' '+groups[n].topic+' '+(overview?'':i?code(other)+'の発表を聞く':code(other)+'に発表する')+'　発表相手と順番を表示');
+  });
+ }
+ const corner=!overview&&turn>=2;
+ byId('cue').classList.toggle('corner',corner&&!finished);
+ byId('cue').firstElementChild.textContent=finished?'発表終了　｜　G03は元の席に戻ってください':overview?'スクリーンに向かって右上から縦に G01 – G18':corner?(turn===2?'G03だけがG18の席へ移動。最後までそこで参加します。':'G03はG18の席のまま、今度はG03が発表します。'):'紹介 1分　→　説明せずに試してもらう 2分　→　感想 2分';
+ byId('prev').disabled=turn===0;byId('next').disabled=turn===3;
+ byId('current').textContent='第'+(turn+1)+'ターン / 4';
+ draw();paint();
+}
+function paint(){
+ const secs=Math.ceil(left/1000),clock=byId('time');
+ const text=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+ if(clock.textContent!==text)clock.textContent=text;
+ clock.classList.toggle('warn',secs<=30);
+
+ const state=finished?'全ターン終了':left===0?'交代です':playing?(secs>240?'紹介':secs>120?'試す':'感想'):left===duration?'開始前':'一時停止';
+ if(byId('status').textContent!==state)byId('status').textContent=state;
+ const action=finished?'最初に戻る':playing?'一時停止':left===0?'次へ':left<duration?'再開':'開始';
+ if(byId('start').textContent!==action)byId('start').textContent=action;
+}
+let noticeTimeout;
+function announce(){
+ const notice=byId('change');
+ const label=finished?'発表終了':turn===2?'ペアを変更':'役割を交代';
+ const detail=finished?'G03は元の席に戻ってください。':turn===2?'G03だけがG18の席へ移動します。':'紫の番号のグループが発表します。';
+ notice.replaceChildren(el('b',label),el('span',detail));notice.hidden=false;
+ clearTimeout(noticeTimeout);
+ noticeTimeout=setTimeout(()=>notice.hidden=true,turn===2?3500:2100);
+}
+function select(i){
+ if(i<0||i>3)return;
+ turn=i;overview=false;playing=false;left=duration;finished=false;render()
+}
+function tick(){
+ if(!playing)return;
+ const now=Date.now();
+ if(now>=deadline){
+  while(now>=deadline&&playing){
+   if(turn===3||!byId('auto').checked){playing=false;left=0;finished=turn===3;break}
+   turn++;deadline+=duration;
+  }
+  if(playing)left=deadline-now;
+  if(finished)overview=true;
+  render();
+  if(playing||finished)announce();
+ }else{left=deadline-now;paint()}
+}
+function start(){
+ if(finished){select(0);return}
+ if(playing){tick();playing=false;byId('change').hidden=true;paint();return}
+ if(left===0)select(turn+1);
+ overview=false;playing=true;deadline=Date.now()+left;render();
+}
+byId('prev').onclick=()=>select(turn-1);byId('next').onclick=()=>select(turn+1);
+byId('reset').onclick=()=>select(turn);byId('restart').onclick=()=>select(0);byId('start').onclick=start;
+byId('seats').onclick=()=>{tick();playing=false;overview=true;render()};
+byId('pairs').onclick=()=>{overview=false;render()};
+byId('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{byId('hint').textContent='ブラウザのメニューから全画面表示を選んでください。'}
+};
+document.addEventListener('fullscreenchange',()=>byId('full').setAttribute('aria-label',document.fullscreenElement?'全画面を終了':'全画面表示'));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+ if(e.key==='Escape'){dismiss();return}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(turn+(e.key==='ArrowLeft'?-1:1))}
+ if(/^[1-4]$/.test(e.key))select(Number(e.key)-1);
+ if(e.code==='Space'&&!e.target.closest('button,input')){e.preventDefault();start()}
+});
+new ResizeObserver(()=>{draw();placePanel()}).observe(floor);
+window.addEventListener('scroll',placePanel,{passive:true});
+document.addEventListener('visibilitychange',tick);setInterval(tick,200);render();
+</script>
+</body>
+</html>

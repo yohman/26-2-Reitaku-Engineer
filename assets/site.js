@@ -563,10 +563,17 @@ function workshopHtml(w) {
   const panels = [
     `<div class="workshop-layout">
       <div class="workshop-materials">
+        <div class="workshop-sources">
         <a class="workshop-deck" href="viewer.html?deck=week${week}">
           <img src="assets/week${week}/slides/slide-01.jpg" width="1920" height="1080" alt="">
           <span><strong>${ja ? '講義スライドを開く' : 'Open lecture slides'}</strong><small>Koshee · ${slides}${ja ? '枚' : ' slides'}</small><i aria-hidden="true">→</i></span>
         </a>
+        ${week === '13' ? `<a class="workshop-sheet workshop-map" href="assets/week13/classroom.html" target="_blank" rel="noopener">
+          <span><strong>${ja ? '教室マップ・ペア発表' : 'Classroom map & pair practice'}</strong>
+          <small>${ja ? '座席と発表相手を確認　5分 × 4ターン' : 'Find your seat and partners · 4 × 5 min'}</small></span>
+          <i aria-hidden="true">↗</i>
+        </a>` : ''}
+        </div>
         ${week === '12' ? workshopReports(ja) : workshopGroups(week, ja)}
       </div>
       <div class="workshop-plan">
